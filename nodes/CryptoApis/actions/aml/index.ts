@@ -56,10 +56,10 @@ export const amlOperations: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: { show: { resource: ['aml'] } },
 		options: [
-			{ name: 'Verify Address', value: 'verifyAddress', description: 'Check if a blockchain address is flagged for AML risk (fraud, sanctions, ransomware, exploits, darknet markets, etc). Costs 200,000 credits per call — the second-highest cost in the API.', action: 'Check an address for AML risk flags' },
-			{ name: 'Screen Transaction', value: 'screenTransaction', description: 'Screen a transaction against AML data, returning flagged participant addresses with their roles/scores/categories. Costs 500,000 credits per call — the highest cost in the entire API.', action: 'Screen a transaction for AML risk' },
-			{ name: 'Get Address Exposure', value: 'getAddressExposure', description: 'Get an address\'s exposure to risky entities (sanctions, darknet markets, ransomware, etc). Costs 200,000 credits per request.', action: 'Get an address exposure to risky entities' },
-			{ name: 'List Address Exposure Paths', value: 'listAddressExposurePaths', description: 'List the fund-flow paths that connect an address to the risky entities found in its exposure. Costs 100,000 credits per page — paginated manually, no automatic "return all".', action: 'List the fund flow paths behind an address exposure' },
+			{ name: 'Verify Address', value: 'verifyAddress', description: 'Check if a blockchain address is flagged for AML risk (fraud, sanctions, ransomware, exploits, darknet markets, etc). Costs 1 check per call.', action: 'Check an address for AML risk flags' },
+			{ name: 'Screen Transaction', value: 'screenTransaction', description: 'Screen a transaction against AML data, returning flagged participant addresses with their roles/scores/categories. Costs 2 checks per call.', action: 'Screen a transaction for AML risk' },
+			{ name: 'Get Address Exposure', value: 'getAddressExposure', description: 'Get an address\'s exposure to risky entities (sanctions, darknet markets, ransomware, etc). Costs 1 check per request.', action: 'Get an address exposure to risky entities' },
+			{ name: 'List Address Exposure Paths', value: 'listAddressExposurePaths', description: 'List the fund-flow paths that connect an address to the risky entities found in its exposure. Costs 0.5 checks per page — paginated manually, no automatic "return all".', action: 'List the fund flow paths behind an address exposure' },
 		],
 		default: 'verifyAddress',
 	},
@@ -134,7 +134,7 @@ export const amlFields: INodeProperties[] = [
 		type: 'number',
 		typeOptions: { minValue: 1, maxValue: 50 },
 		default: 10,
-		description: 'Max number of exposure paths to return in this page. Each page costs 100,000 credits — there is no automatic "return all".',
+		description: 'Max number of exposure paths to return in this page. Each page costs 0.5 checks — there is no automatic "return all".',
 		displayOptions: { show: { resource: ['aml'], operation: ['listAddressExposurePaths'] } },
 	},
 	{

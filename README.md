@@ -16,6 +16,8 @@ You need a Crypto APIs API key to use this node. Get one at [app.cryptoapis.io](
 
 The credential supports an optional **API URL** field for users with custom API setups. The default is `https://rest.cryptoapis.io`.
 
+The AML and KYT operations use a separate **AML API URL** field, defaulting to `https://aml.cryptoapis.io`. Override it only for a custom setup — see the [AML](#aml) and [KYT](#kyt) sections below.
+
 ### A note on masked fields
 
 **Token Amount** and **Token ID** fields render as masked inputs (dots instead of characters). They are **not** secrets — they are public on-chain values such as a transfer amount, an ERC-721 NFT index, or a Tezos FA2 token index, and none of them are sensitive.
@@ -27,11 +29,44 @@ If you need to check what you typed, you can widen the field or paste the value 
 ## Resources & Operations
 
 ### AML
-Anti-money-laundering risk checks. **Verify Address** flags an address associated with fraud, sanctions, ransomware, exploits or darknet markets, returning a risk score, risk band and the flagging sources. **Screen Transaction** screens a transaction across 19 blockchains (EVM, UTXO, XRP, Solana, Tezos, Kaspa, Tron), returning the flagged participants with their roles, scores, severities and categories. **Get Address Exposure** returns the risky entities (sanctions, darknet markets, ransomware, etc) an address is connected to and the share of funds involved. **List Address Exposure Paths** returns the fund-flow paths that connect an address to those risky entities, with cursor-based pagination (`Limit`, `Starting After`, optional `Root Address`) — it fetches one page per call and does not auto-paginate, so feed the returned `nextStartingAfter` back into a subsequent call yourself.
+Anti-money-laundering risk checks. These operations call the dedicated AML API host (`https://aml.cryptoapis.io`, configurable via the credential's `AML API URL` field) rather than the main REST API, and are billed in checks. **Verify Address** flags an address associated with fraud, sanctions, ransomware, exploits or darknet markets, returning a risk score, risk band and the flagging sources. **Screen Transaction** screens a transaction across 19 blockchains (EVM, UTXO, XRP, Solana, Tezos, Kaspa, Tron), returning the flagged participants with their roles, scores, severities and categories. **Get Address Exposure** returns the risky entities (sanctions, darknet markets, ransomware, etc) an address is connected to and the share of funds involved. **List Address Exposure Paths** returns the fund-flow paths that connect an address to those risky entities, with cursor-based pagination (`Limit`, `Starting After`, optional `Root Address`) — it fetches one page per call and does not auto-paginate, so feed the returned `nextStartingAfter` back into a subsequent call yourself.
 
 The two exposure operations support a narrower set of 13 blockchains — ethereum, binance-smart-chain, ethereum-classic, polygon, tron, bitcoin, bitcoin-cash, litecoin, dogecoin, dash, zcash, xrp, solana — since not every chain Screen Transaction covers has an exposure graph.
 
-> **These are among the most expensive endpoints in the API** — 200,000 credits per address verification, 500,000 per transaction screening, 200,000 per address exposure request, and 100,000 per exposure-paths page. Put them behind an IF node or a filtered branch rather than calling them on every item in a loop.
+> **These operations are billed in checks** — 1 check per address verification, 2 per transaction screening, 1 per address exposure request, and 0.5 per exposure-paths page. Put them behind an IF node or a filtered branch rather than calling them on every item in a loop.
+
+### KYT
+Transaction monitoring and source-of-funds checks against your own rules. These operations call the same dedicated AML API host (`https://aml.cryptoapis.io`, configurable via the credential's `AML API URL` field) as the AML resource above, and are billed in AML checks. See the [KYT reference](https://developers.cryptoapis.io/v-2.2024-12-12-175/RESTapis/kyt/kyt-overview) for the full concepts and flows.
+
+| Operation | Cost |
+|---|---|
+| List Risk Categories | Free (0 AML checks) |
+| Check Transfer | 2 AML checks per call |
+| Get Transfer | Free (0 AML checks) |
+| List Transfers | Free (0 AML checks) |
+| Delete Customer Data | Free (0 AML checks) |
+| Get Customer | Free (0 AML checks) |
+| List Customers | Free (0 AML checks) |
+| Get Source of Funds | 5 AML checks per call |
+| Get Source of Funds Result | Free (0 AML checks) |
+| List Rules | Free (0 AML checks) |
+| Create Rule | Free (0 AML checks) |
+| Update Rule | Free (0 AML checks) |
+| Delete Rule | Free (0 AML checks) |
+| Check Withdrawal Attempt | 2 AML checks per call |
+| Get Withdrawal Attempt | Free (0 AML checks) |
+| List Withdrawal Attempts | Free (0 AML checks) |
+| List Alerts | Free (0 AML checks) |
+| Get Alert | Free (0 AML checks) |
+| Update Alert | Free (0 AML checks) |
+| Create Webhook | Free (0 AML checks) |
+| Get Webhook | Free (0 AML checks) |
+| Update Webhook | Free (0 AML checks) |
+| Delete Webhook | Free (0 AML checks) |
+
+**Source-of-funds polling flow**: **Get Source of Funds** starts a trace and returns a `referenceId` right away, with `complete: false` while the trace is still running. Poll **Get Source of Funds Result** with that `referenceId` (for example from a Wait node in a loop) until the response's `complete` field is `true`, then read the `incoming`/`outgoing` breakdown.
+
+The delete operations (**Delete Customer Data**, **Delete Rule**, **Delete Webhook**) cannot be undone.
 
 ### Address Latest
 Query current balances and recent transactions (last 14 days) across EVM, UTXO, Solana, XRP, and Kaspa blockchains.
@@ -125,6 +160,7 @@ npm run build       # Compiles to dist/
 npm run dev         # Watch mode
 npm run lint        # Type check + ESLint (n8n node rules)
 npm run typecheck   # Type check only
+npm test            # Run the unit tests
 ```
 
 To check the package against n8n's own verification gate:

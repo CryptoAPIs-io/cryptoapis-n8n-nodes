@@ -56,7 +56,9 @@
     "derive addresses",
     "mempool",
     "fee estimation",
-    "gas estimation"
+    "gas estimation",
+    "kyt",
+    "transaction monitoring"
   ],
   "author": {
     "name": "Crypto APIs, Inc.",
@@ -81,7 +83,9 @@
     "lint:scan": "n8n-node lint",
     "prepublishOnly": "npm run build",
     "release": "n8n-node release",
-    "changelog:check": "node scripts/check-changelog.mjs"
+    "changelog:check": "node scripts/check-changelog.mjs",
+    "pretest": "npm run build",
+    "test": "node --test test/*.test.mjs"
   },
   "files": [
     "dist"

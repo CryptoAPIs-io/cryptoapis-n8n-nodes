@@ -28,6 +28,13 @@ export class CryptoApisApi implements ICredentialType {
 			default: 'https://rest.cryptoapis.io',
 			description: 'Base URL for the Crypto APIs REST API. Override this if you have a custom setup.',
 		},
+		{
+			displayName: 'AML API URL',
+			name: 'amlApiUrl',
+			type: 'string',
+			default: 'https://aml.cryptoapis.io',
+			description: 'The base URL for AML operations. Override it only for a custom setup.',
+		},
 	];
 
 	authenticate: IAuthenticateGeneric = {

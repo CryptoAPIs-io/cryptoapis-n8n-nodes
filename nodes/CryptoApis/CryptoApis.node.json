@@ -104,6 +104,11 @@
 		"spl token",
 		"compute units",
 		"unspent outputs",
-		"utxo"
+		"utxo",
+		"kyt",
+		"know your transaction",
+		"transaction monitoring",
+		"source of funds",
+		"withdrawal screening"
 	]
 }

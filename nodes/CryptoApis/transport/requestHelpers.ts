@@ -8,6 +8,7 @@ import type {
 import { NodeApiError } from 'n8n-workflow';
 
 const DEFAULT_BASE_URL = 'https://rest.cryptoapis.io';
+const DEFAULT_AML_BASE_URL = 'https://aml.cryptoapis.io';
 
 export interface CryptoApisRequestOptions {
 	method: IHttpRequestMethods;
@@ -18,8 +19,20 @@ export interface CryptoApisRequestOptions {
 }
 
 /**
+ * Pick the base URL for a request: the AML and KYT resources share the AML host (billed in
+ * checks, not Blockchain API credits), every other resource uses apiUrl.
+ */
+export function resolveBaseUrl(credentials: IDataObject, resource?: string): string {
+	if (resource === 'aml' || resource === 'kyt') {
+		const amlApiUrl = (credentials.amlApiUrl as string) || '';
+		return amlApiUrl.trim().replace(/\/+$/, '') || DEFAULT_AML_BASE_URL;
+	}
+	return (credentials.apiUrl as string) || DEFAULT_BASE_URL;
+}
+
+/**
  * Make an authenticated request to the Crypto APIs REST API.
- * Wraps POST/PUT body in { data: { item: { ... } } } automatically.
+ * Wraps POST/PUT/PATCH body in { data: { item: { ... } } } automatically.
  * Uses the API URL from credentials if set, otherwise falls back to default.
  */
 export async function cryptoApisRequest(
@@ -27,7 +40,7 @@ export async function cryptoApisRequest(
 	options: CryptoApisRequestOptions,
 ): Promise<IDataObject> {
 	const credentials = await this.getCredentials('cryptoApisApi');
-	const baseUrl = (credentials.apiUrl as string) || DEFAULT_BASE_URL;
+	const baseUrl = resolveBaseUrl(credentials, options.resource);
 
 	// Convert camelCase resource to kebab-case for x-source header
 	const source = options.resource
@@ -52,7 +65,7 @@ export async function cryptoApisRequest(
 	// gating on Object.keys(...).length > 0 previously meant those calls sent no body at all and
 	// failed with unsupported_media_type instead of reaching the API. Omit `body` entirely (undefined)
 	// for calls that genuinely send none.
-	if (options.body !== undefined && (options.method === 'POST' || options.method === 'PUT')) {
+	if (options.body !== undefined && (options.method === 'POST' || options.method === 'PUT' || options.method === 'PATCH')) {
 		requestOptions.body = {
 			data: {
 				item: options.body,

@@ -14,8 +14,9 @@ npm run lint:scan    # n8n-node lint (the CLI's own rule set, for comparison)
 npm run release      # cut a release — see "Release" below. Run from `main`
 ```
 
-There are no automated tests. `npm run lint` is the primary validation step and is
-what the release flow runs before publishing.
+`npm test` runs the unit tests in `test/` (built first by the `pretest` script).
+`npm run lint` is the primary validation step and is what the release flow runs
+before publishing.
 
 **`npm run lint` must stay the real linter.** It used to be `tsc --noEmit` alone,
 which reported clean while n8n's verification scanner found 10 errors — a
@@ -40,11 +41,11 @@ sentence-case rules cannot tell an acronym from a typo. Fix findings by hand.
 
 ## Architecture Overview
 
-This is a single n8n community node package exposing the Crypto APIs REST API (`https://rest.cryptoapis.io`) to n8n workflows. It is structured as follows:
+This is a single n8n community node package exposing the Crypto APIs REST API (`https://rest.cryptoapis.io`) to n8n workflows. AML and KYT operations call a separate host, `https://aml.cryptoapis.io`, billed in checks instead of Blockchain API credits. It is structured as follows:
 
 ```
 credentials/
-  CryptoApisApi.credentials.ts   # API key auth + credential test endpoint
+  CryptoApisApi.credentials.ts   # API key auth, apiUrl + amlApiUrl, credential test endpoint
 nodes/CryptoApis/
   CryptoApis.node.ts             # INodeType class; declares all properties and calls router
   CryptoApis.node.json           # Codex metadata (categories, aliases)
@@ -54,12 +55,12 @@ nodes/CryptoApis/
       index.ts                   # Exports *Operations and *Fields arrays for the node descriptor
       execute.ts                 # Runtime logic for each operation in the resource
   transport/
-    requestHelpers.ts            # cryptoApisRequest(), unwrapResponse/unwrapSingleItem/unwrapItems
+    requestHelpers.ts            # cryptoApisRequest(), resolveBaseUrl(), unwrapResponse/unwrapSingleItem/unwrapItems
     paginationHelpers.ts         # handleOffsetPagination(), handleCursorPagination()
     blockchainConstants.ts       # Blockchain/network lists, chain IDs, dropdown option builders
 ```
 
-The 14 resources are: `addressHistory`, `addressLatest`, `aml`, `blockData`, `blockchainEvents`, `blockchainFees`, `broadcast`, `contracts`, `hdWallet`, `marketData`, `prepareTransactions`, `simulate`, `transactionsData`, `utils`.
+The 15 resources are: `addressHistory`, `addressLatest`, `aml`, `blockData`, `blockchainEvents`, `blockchainFees`, `broadcast`, `contracts`, `hdWallet`, `kyt`, `marketData`, `prepareTransactions`, `simulate`, `transactionsData`, `utils`.
 
 ## Key Patterns and Conventions
 
@@ -79,9 +80,10 @@ The 14 resources are: `addressHistory`, `addressLatest`, `aml`, `blockData`, `bl
 ### HTTP requests
 
 All API calls go through `cryptoApisRequest()` in `transport/requestHelpers.ts`. It:
-- Reads `apiKey` and `apiUrl` from credentials.
+- Reads `apiKey`, `apiUrl` and `amlApiUrl` from credentials.
+- Picks the base URL via the exported `resolveBaseUrl(credentials, resource)`: the `aml` and `kyt` resources use `amlApiUrl` (trimmed, trailing slashes removed, defaulting to `https://aml.cryptoapis.io`), every other resource uses `apiUrl`.
 - Sets `x-api-key` and `x-api-version: 2024-12-12` headers (via the credential `authenticate` config).
-- Automatically wraps `POST`/`PUT` bodies as `{ data: { item: { ... } } }`.
+- Automatically wraps `POST`/`PUT`/`PATCH` bodies as `{ data: { item: { ... } } }`.
 - Throws `NodeApiError` on failure.
 
 Unwrap helpers: use `unwrapSingleItem()` for single-object responses and `unwrapItems()` for arrays. Never access `response.data` directly in execute files.

@@ -11,7 +11,7 @@ export async function executeAml(
 		const address = this.getNodeParameter('address', index) as string;
 		const response = await cryptoApisRequest.call(this, {
 			method: 'GET',
-			endpoint: `/aml/addresses/${encodeURIComponent(address)}`,
+			endpoint: `/addresses/${encodeURIComponent(address)}`,
 			resource: 'aml',
 		});
 		return [{ json: unwrapSingleItem(response) }];
@@ -22,7 +22,7 @@ export async function executeAml(
 		const transactionHash = this.getNodeParameter('transactionHash', index) as string;
 		const response = await cryptoApisRequest.call(this, {
 			method: 'GET',
-			endpoint: `/aml/transactions/${blockchain}/${encodeURIComponent(transactionHash)}`,
+			endpoint: `/transactions/${blockchain}/${encodeURIComponent(transactionHash)}`,
 			resource: 'aml',
 		});
 		return [{ json: unwrapSingleItem(response) }];
@@ -33,7 +33,7 @@ export async function executeAml(
 		const address = this.getNodeParameter('address', index) as string;
 		const response = await cryptoApisRequest.call(this, {
 			method: 'GET',
-			endpoint: `/aml/exposure/${blockchain}/${encodeURIComponent(address)}`,
+			endpoint: `/exposure/${blockchain}/${encodeURIComponent(address)}`,
 			resource: 'aml',
 		});
 		return unwrapItems(response).map((item) => ({ json: item }));
@@ -52,7 +52,7 @@ export async function executeAml(
 
 		const response = await cryptoApisRequest.call(this, {
 			method: 'GET',
-			endpoint: `/aml/exposure/${blockchain}/${encodeURIComponent(address)}/paths`,
+			endpoint: `/exposure/${blockchain}/${encodeURIComponent(address)}/paths`,
 			qs,
 			resource: 'aml',
 		});

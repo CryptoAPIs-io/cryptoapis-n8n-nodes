@@ -9,6 +9,7 @@ import { NodeApiError, NodeConnectionTypes } from 'n8n-workflow';
 import { router } from './actions/router';
 
 import { amlOperations, amlFields } from './actions/aml/index';
+import { kytOperations, kytFields } from './actions/kyt/index';
 import { marketDataOperations, marketDataFields } from './actions/marketData/index';
 import { addressLatestOperations, addressLatestFields } from './actions/addressLatest/index';
 import { blockDataOperations, blockDataFields } from './actions/blockData/index';
@@ -64,6 +65,7 @@ export class CryptoApis implements INodeType {
 					{ name: 'Broadcast', value: 'broadcast', description: 'Broadcast signed transactions to the network' },
 					{ name: 'Contract', value: 'contracts', description: 'Token details by contract address' },
 					{ name: 'HD Wallet', value: 'hdWallet', description: 'HD wallet sync, balances, and transactions' },
+					{ name: 'KYT', value: 'kyt', description: 'Transaction monitoring and source-of-funds checks against your rules' },
 					{ name: 'Market Data', value: 'marketData', description: 'Asset prices and exchange rates' },
 					{ name: 'Prepare Transaction', value: 'prepareTransactions', description: 'Build unsigned transactions for EVM, Tezos, Solana, XRP, Kaspa and UTXO' },
 					{ name: 'Simulate', value: 'simulate', description: 'Dry-run Ethereum transactions' },
@@ -74,6 +76,7 @@ export class CryptoApis implements INodeType {
 			},
 			// Operations per resource
 			...amlOperations,
+			...kytOperations,
 			...marketDataOperations,
 			...addressLatestOperations,
 			...blockDataOperations,
@@ -89,6 +92,7 @@ export class CryptoApis implements INodeType {
 			...utilsOperations,
 			// Fields per resource
 			...amlFields,
+			...kytFields,
 			...marketDataFields,
 			...addressLatestFields,
 			...blockDataFields,
